@@ -1,3 +1,4 @@
+import { nyxPlusStyles } from "../../../lib/nyxPlus";
 import { createContext, startTransition, use, useMemo, type ReactNode } from "react";
 import { AppState, Appearance, Platform, useColorScheme } from "react-native";
 
@@ -491,6 +492,11 @@ export function useAppearancePreferences(): AppearancePreferencesContextValue {
     throw new Error("useAppearancePreferences must be used within AppearancePreferencesProvider");
   }
   return context;
+}
+
+export function useNyxPlus() {
+  const { themeAppearance, environmentTheme } = useAppearancePreferences();
+  return nyxPlusStyles(Platform.OS, themeAppearance, environmentTheme);
 }
 
 export function useAndroidFloatingTabs() {

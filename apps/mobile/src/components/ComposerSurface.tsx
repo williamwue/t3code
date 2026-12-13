@@ -1,3 +1,4 @@
+import { NyxOverlay } from "./ui/NyxPlus";
 import { useState, type ReactNode } from "react";
 import { I18nManager, Platform, type ViewStyle } from "react-native";
 import Animated, {
@@ -223,7 +224,7 @@ export function ComposerSurface(props: {
         layout={layoutTransition}
         style={[{ position: "absolute", inset: 0 }, animatedShapeStyle]}
       >
-        {null}
+        <NyxOverlay surface="composer" radius={targetBorderRadius} />
       </AnimatedGlassSurface>
       <Animated.View
         collapsable={false}

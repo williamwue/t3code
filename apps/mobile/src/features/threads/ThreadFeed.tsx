@@ -1,3 +1,4 @@
+import { NyxMark, NyxOverlay } from "../../components/ui/NyxPlus";
 import { CollapsibleUserMessageBody } from "./CollapsibleUserMessageBody";
 import { msg, part, plural, T, useGT, useLocale, useMessages } from "gt-react-native";
 import { m } from "../../i18n/messages";
@@ -1891,6 +1892,7 @@ function ThreadAutomationMessageRow(props: {
           ...(props.expanded ? { width: props.bubbleMaxWidth } : null),
         }}
       >
+        <NyxOverlay surface="bubble" radius={20} />
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={gt`Automation: ${{ summary }}`}
@@ -2674,6 +2676,7 @@ function renderFeedEntry(
                       : null),
               }}
             >
+              <NyxOverlay surface="bubble" radius={20} />
               {presentation.attribution === "guest" ? <GuestBubbleTint /> : null}
               {foldRowId !== null ? (
                 <AgentMessageFoldHeader
@@ -3254,6 +3257,7 @@ function UserMessageMarkdownContent(props: UserMessageContentProps) {
 }
 
 function ThreadFeedPlaceholder(props: {
+  readonly empty?: boolean;
   readonly bottomInset: number;
   readonly detail: string;
   readonly horizontalPadding: number;
@@ -3272,6 +3276,7 @@ function ThreadFeedPlaceholder(props: {
         paddingHorizontal: props.horizontalPadding + 24,
       }}
     >
+      {props.empty ? <NyxMark /> : null}
       <View className="max-w-[320px] items-center gap-2">
         <Text className="text-center font-t3-bold text-lg text-foreground">{props.title}</Text>
         <Text className="text-center text-sm leading-normal text-foreground-secondary">
@@ -5265,6 +5270,7 @@ export const ThreadFeed = memo(function ThreadFeed(props: ThreadFeedProps) {
             style={[StyleSheet.absoluteFill, { left: contentLeftInset, right: contentRightInset }]}
           >
             <ThreadFeedPlaceholder
+              empty
               title={gt`No conversation yet`}
               detail={gt`Ask the agent to inspect the repo, run a command, or continue the active thread.`}
               topInset={topContentInset}

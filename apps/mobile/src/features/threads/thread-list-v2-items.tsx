@@ -1,3 +1,4 @@
+import { useNyxPlus } from "../settings/appearance/AppearancePreferencesProvider";
 import { formatModelSlugName } from "@t3tools/shared/model";
 import type { ThreadGroupRow } from "@t3tools/client-runtime/state/thread-groups";
 import { useAtomValue } from "@effect/atom-react";
@@ -1062,7 +1063,12 @@ export const ThreadListV2PendingRow = memo(function ThreadListV2PendingRow(props
   const theme = useUniwindTheme();
   const sidebarPane = props.pane === "sidebar";
   const selected = props.selected ?? false;
-  const rowAppearance = getThreadListV2RowAppearance(theme, sidebarPane, selected);
+  const rowAppearance = getThreadListV2RowAppearance(
+    theme,
+    sidebarPane,
+    selected,
+    useNyxPlus()?.selected,
+  );
   const gt = useGT();
   const m = useMessages();
   const isDraft = pendingTask.kind === "draft";
@@ -1462,7 +1468,12 @@ export const ThreadListV2Row = memo(function ThreadListV2Row(props: {
   const sidebarPane = props.pane === "sidebar";
   const selected = props.selected === true;
   const grouped = props.outline !== undefined;
-  const rowAppearance = getThreadListV2RowAppearance(theme, sidebarPane, selected);
+  const rowAppearance = getThreadListV2RowAppearance(
+    theme,
+    sidebarPane,
+    selected,
+    useNyxPlus()?.selected,
+  );
 
   const swipeContainerStyle =
     grouped && rowAppearance.swipeContainerStyle

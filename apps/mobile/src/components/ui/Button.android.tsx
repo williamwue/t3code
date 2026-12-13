@@ -1,3 +1,4 @@
+import { useNyxPlus } from "../../features/settings/appearance/AppearancePreferencesProvider";
 import { SymbolView } from "./AppSymbol";
 import { NativeThemeHost } from "./NativeThemeHost.android";
 import {
@@ -23,6 +24,8 @@ export function Button(props: ButtonProps) {
   const typography = useScaledTextRole("footnote");
   const { scale, mediumIconSize } = useAndroidControlSizing();
   const tone = props.tone ?? "secondary";
+  const nyx = useNyxPlus();
+  const action = !props.disabled && !props.loading && tone === "primary" ? nyx?.action : undefined;
   const Component =
     tone === "text" ? TextButton : tone === "secondary" ? FilledTonalButton : ComposeButton;
   const containerColor =
@@ -62,6 +65,7 @@ export function Button(props: ButtonProps) {
       style={[
         props.fullWidth ? { width: "100%" } : { alignSelf: "flex-start" },
         props.disabled && { opacity: 0.5 },
+        action && { ...action, borderRadius: 32 },
       ]}
     >
       <View importantForAccessibility="no-hide-descendants">
@@ -78,7 +82,7 @@ export function Button(props: ButtonProps) {
               ...(props.fullWidth ? [fillMaxWidth()] : []),
             ]}
             colors={{
-              containerColor,
+              containerColor: action ? "#00000000" : containerColor,
               contentColor,
               disabledContainerColor: colors["--color-subtle-strong"],
               disabledContentColor: colors["--color-foreground-muted"],

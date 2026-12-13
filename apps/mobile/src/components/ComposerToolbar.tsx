@@ -1,3 +1,4 @@
+import { useNyxPlus } from "../features/settings/appearance/AppearancePreferencesProvider";
 import type { ComponentProps, ReactNode } from "react";
 import { useCallback, useRef, useState } from "react";
 import {
@@ -296,6 +297,7 @@ export function ComposerActionButton(props: {
 }) {
   const { scale, smallIconSize } = useAndroidControlSizing();
   const circleSize = Math.round((props.size === "large" ? 44 : 30) * scale);
+  const nyx = useNyxPlus();
   const fadeIcon = props.disabled === true && props.variant !== "danger";
   return (
     <Pressable
@@ -310,7 +312,10 @@ export function ComposerActionButton(props: {
       onTouchStart={props.onTouchStart}
     >
       <View
-        style={{ width: circleSize, height: circleSize }}
+        style={[
+          { width: circleSize, height: circleSize },
+          !props.disabled && (props.variant === "danger" ? nyx?.stop : nyx?.action),
+        ]}
         className={cn(
           "items-center justify-center rounded-full",
           props.variant === "danger"
@@ -362,6 +367,7 @@ export function ComposerToolbarButton(props: {
   readonly style?: StyleProp<ViewStyle>;
 }) {
   const variant = props.variant ?? "default";
+  const nyx = useNyxPlus();
   const isCircle = !props.label && props.showChevron === false;
   const iconTintClassName =
     variant === "primary"
@@ -412,6 +418,12 @@ export function ComposerToolbarButton(props: {
               : props.minWidth,
           opacity: props.disabled ? 0.55 : pressed ? 0.72 : 1,
         },
+        !props.disabled &&
+          (variant === "danger"
+            ? nyx?.stop
+            : variant === "primary" || props.active
+              ? nyx?.action
+              : undefined),
         props.style,
       ]}
     >

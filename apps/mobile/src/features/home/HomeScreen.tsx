@@ -1,3 +1,4 @@
+import { NyxBackdrop } from "../../components/ui/NyxPlus";
 import { createListedThreadGroupsCache } from "@t3tools/client-runtime/state/thread-groups";
 import { useGT, useMessages } from "gt-react-native";
 
@@ -908,6 +909,7 @@ export function HomeScreen(props: HomeScreenProps) {
     return (
       <View className={containerClassName}>
         <ScreenContent surface={sidebarSurface ? "drawer" : "screen"}>
+          <NyxBackdrop surface="list" />
           <View
             className={cn(
               "flex-1 items-center justify-center px-8",
@@ -1031,6 +1033,7 @@ export function HomeScreen(props: HomeScreenProps) {
     return (
       <View className={containerClassName}>
         <ScreenContent surface="screen">
+          <NyxBackdrop surface="list" />
           <View
             className="flex-1 items-center justify-center px-4"
             style={{ paddingBottom: insets.bottom }}
@@ -1046,6 +1049,7 @@ export function HomeScreen(props: HomeScreenProps) {
   return (
     <View className={containerClassName}>
       <ScreenContent surface="screen">
+        <NyxBackdrop surface="list" />
         <View
           ref={bindContainer}
           className={cn("flex-1", Platform.OS !== "android" && contentBackground)}

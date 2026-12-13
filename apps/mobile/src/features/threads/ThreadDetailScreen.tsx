@@ -1,3 +1,4 @@
+import { NyxBackdrop } from "../../components/ui/NyxPlus";
 import { ChildThreadApprovals } from "./ChildThreadApprovals";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useOpenThreadInspector } from "./thread-inspector-navigation";
@@ -1668,6 +1669,7 @@ function ThreadDetailBody(
                 : "absolute inset-0 bg-screen"
             }
           />
+          <NyxBackdrop surface={selectedThreadFeed.length === 0 ? "empty" : "chat"} />
           <RenderErrorBoundary
             key={selectedThreadKey}
             resetKeys={[props.threadCwd]}

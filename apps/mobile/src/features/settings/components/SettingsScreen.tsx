@@ -1,3 +1,4 @@
+import { NyxBackdrop } from "../../../components/ui/NyxPlus";
 import { useRoute } from "@react-navigation/native";
 import type { ReactNode } from "react";
 import { View } from "react-native";
@@ -51,7 +52,10 @@ export function SettingsScreen(
       />
       <ScreenScrollViewBottomInset value={deviceType === "pad" || compactTabs ? 80 : 0}>
         <ScreenScrollViewSurface value={surfaceClassName}>
-          <SettingsScreenContent>{props.children}</SettingsScreenContent>
+          <SettingsScreenContent>
+            <NyxBackdrop surface="list" />
+            {props.children}
+          </SettingsScreenContent>
         </ScreenScrollViewSurface>
       </ScreenScrollViewBottomInset>
     </View>

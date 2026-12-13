@@ -5,7 +5,7 @@ import { withUniwind } from "uniwind";
 const ThemedPath = withUniwind(Path);
 
 export function T3Wordmark(props: {
-  readonly height: number;
+  readonly height: number | "100%";
   readonly color?: ColorValue;
   readonly colorClassName?: string;
 }) {
@@ -14,7 +14,7 @@ export function T3Wordmark(props: {
     <Svg
       accessibilityLabel="T3"
       height={props.height}
-      width={props.height * aspectRatio}
+      width={props.height === "100%" ? "100%" : props.height * aspectRatio}
       viewBox="15.5309 37 94.3941 56.96"
     >
       <ThemedPath

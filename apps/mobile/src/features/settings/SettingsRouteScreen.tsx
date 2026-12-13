@@ -1,3 +1,5 @@
+import { NyxBackdrop } from "../../components/ui/NyxPlus";
+import { useNyxPlus } from "./appearance/AppearancePreferencesProvider";
 import { overflowNavigationTabs } from "../layout/workspace/navigation-tab-order";
 import {
   NAVIGATION_TAB_ICONS,
@@ -46,6 +48,7 @@ export function WorkspaceSettingsList() {
   return (
     <SettingsSidebarContext value={list.sidebar ? { selected: list.selected } : null}>
       <View className="flex-1 bg-screen">
+        <NyxBackdrop surface="list" />
         <SettingsListContent />
       </View>
     </SettingsSidebarContext>
@@ -172,6 +175,7 @@ function SettingsList(props: { readonly connections: readonly SettingsListRow[] 
   // UIKit's scroll-edge material takes the scroll view's own color; like the chat list, match
   // the sidebar's surface so the bar doesn't darken over content at rest.
   // Grouped cards only lift off the screen surface; the drawer is as dark as they are.
+  const nyx = useNyxPlus();
   const listSurface = use(SettingsSidebarContext) ? "bg-drawer" : "bg-screen";
   const insets = useSafeAreaInsets();
   // UIKit insets the scroll view by its column's safe area, which this context can report as 0.
@@ -192,7 +196,7 @@ function SettingsList(props: { readonly connections: readonly SettingsListRow[] 
         contentInsetAdjustmentBehavior="automatic"
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
-        className={`flex-1 ${listSurface}`}
+        className={nyx ? "flex-1" : `flex-1 ${listSurface}`}
         contentContainerClassName="gap-4 px-5 pt-4"
         contentContainerStyle={{
           // The workspace's clearance keeps the last row above its search field and keyboard.

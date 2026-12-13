@@ -27,7 +27,7 @@ import {
 import { getMobileUniwindThemeName } from "../../../../lib/mobileThemeRuntime";
 import type { MessageResolver } from "../../../../i18n/messages";
 import { cn } from "../../../../lib/cn";
-import { useAppearancePreferences } from "../AppearancePreferencesProvider";
+import { useAppearancePreferences, useNyxPlus } from "../AppearancePreferencesProvider";
 
 const THEME_NAMES: Readonly<Record<string, string | Msg>> = {
   grove: msg({ context: "color theme name" })`Grove`,
@@ -322,6 +322,7 @@ function SectionLabel({ children }: { readonly children: string }) {
 }
 
 function EnvironmentThemeCards() {
+  const nyx = useNyxPlus();
   const gt = useGT();
   const m = useMessages();
   const { environmentThemes, setEnvironmentTheme, isReady } = useAppearancePreferences();
@@ -359,6 +360,7 @@ function EnvironmentThemeCards() {
             }
             accessibilityRole="button"
             accessibilityState={{ disabled: !isReady, selected: active }}
+            style={active ? nyx?.selected : undefined}
             disabled={!isReady}
             onPress={() => setEnvironmentTheme(appearance, choice)}
             className={cn(

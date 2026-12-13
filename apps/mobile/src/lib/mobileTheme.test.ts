@@ -1,3 +1,4 @@
+import { nyxPlusStyles } from "./nyxPlus";
 import { EnvironmentId, type EnvironmentTheme } from "@t3tools/contracts";
 import {
   mobileEnvironmentTheme,
@@ -73,6 +74,11 @@ describe("mobile themes", () => {
       name: "Nyx Plus",
       colors: { canvas: "#000000", messageAction: "#7f78e6", messageSurface: "#1e1b48" },
     });
+    expect(nyxPlusStyles("android", "dark", selected)).not.toBeNull();
+    expect(nyxPlusStyles("ios", "dark", selected)).toBeNull();
+    expect(nyxPlusStyles("android", "light", selected)).toBeNull();
+    expect(nyxPlusStyles("android", "dark", null)).toBeNull();
+    expect(nyxPlusStyles("android", "dark", { ...selected!, themeId: "other" })).toBeNull();
     const restored = readMobileEnvironmentTheme({
       ...selected,
       colors: published.colors,
