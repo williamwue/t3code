@@ -1,3 +1,5 @@
+import { MobileDatabase } from "../persistence/mobile-database";
+import { MobileSecureStorage } from "../persistence/mobile-secure-storage";
 import { describe, expect, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -125,3 +127,35 @@ describe("mobile preferences state", () => {
     }),
   );
 });
+
+it.effect("keeps cleared environment themes when saving another preference", () =>
+  Effect.gen(function* () {
+    const store = yield* MobilePreferences.MobilePreferencesStore;
+    const saved = yield* store.savePatch({ lightThemeId: "iris" });
+    expect(saved.darkEnvironmentTheme).toBeNull();
+    expect(saved.lightEnvironmentTheme).toBeNull();
+  }).pipe(
+    Effect.provide(
+      MobilePreferences.layer.pipe(
+        Layer.provide(
+          Layer.mock(MobileDatabase, {
+            loadPreferencesJson: Effect.succeedSome({
+              payload: JSON.stringify({
+                darkEnvironmentTheme: null,
+                lightEnvironmentTheme: null,
+              }),
+              updatedAt: 1,
+            }),
+            savePreferencesJson: () => Effect.void,
+          }),
+        ),
+        Layer.provide(
+          Layer.mock(MobileSecureStorage, {
+            getItem: () => Effect.succeed(null),
+            removeItem: () => Effect.void,
+          }),
+        ),
+      ),
+    ),
+  ),
+);
