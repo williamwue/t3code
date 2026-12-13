@@ -363,7 +363,7 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   for (const key of ["lightEnvironmentTheme", "darkEnvironmentTheme"] as const) {
     const selected = readMobileEnvironmentTheme(parsed[key]);
-    if (selected) preferences[key] = selected;
+    if (selected || parsed[key] === null) preferences[key] = selected;
   }
   if (
     typeof parsed.themeId === "string" &&
