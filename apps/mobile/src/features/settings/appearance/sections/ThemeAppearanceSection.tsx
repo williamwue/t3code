@@ -1,6 +1,6 @@
 import { msg, useGT, useMessages, type Msg } from "gt-react-native";
 import { memo, useId } from "react";
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 import { ScopedTheme, ScopedVariables } from "uniwind";
 
@@ -186,31 +186,49 @@ function ThemeCard(props: {
     </Pressable>
   );
 
+  const label = (
+    <Text
+      className="min-w-0 px-1 text-lg font-t3-medium ios:flex-1"
+      numberOfLines={1}
+      pointerEvents="none"
+    >
+      {props.label}
+    </Text>
+  );
+  const android = Platform.OS === "android";
+  const selectBoth = (
+    <Pressable
+      accessibilityHint={gt`Sets both light and dark appearances`}
+      accessibilityLabel={gt`${{ theme: props.label }} theme`}
+      accessibilityRole="button"
+      accessibilityState={{
+        disabled: props.disabled,
+        selected: props.lightSelected && props.darkSelected,
+      }}
+      className={
+        android
+          ? "min-h-[48px] justify-center rounded-b-[24px] px-2 active:bg-subtle"
+          : "absolute inset-0 rounded-[24px] active:bg-subtle"
+      }
+      disabled={props.disabled}
+      onPress={props.onSelectBoth}
+    >
+      {android ? label : null}
+    </Pressable>
+  );
   return (
-    <View className="min-w-36 flex-1 basis-[47%] gap-3 rounded-[24px] border border-border bg-grouped-card px-2 py-4">
-      <Pressable
-        accessibilityHint={gt`Sets both light and dark appearances`}
-        accessibilityLabel={gt`${{ theme: props.label }} theme`}
-        accessibilityRole="button"
-        accessibilityState={{
-          disabled: props.disabled,
-          selected: props.lightSelected && props.darkSelected,
-        }}
-        className="absolute inset-0 rounded-[24px] active:bg-subtle"
-        disabled={props.disabled}
-        onPress={props.onSelectBoth}
-      />
+    <View
+      className={cn(
+        "min-w-36 flex-1 basis-[47%] rounded-[24px] border border-border bg-grouped-card",
+        android ? "pt-4" : "gap-3 px-2 py-4",
+      )}
+    >
+      {android ? null : selectBoth}
       <View className="flex-row items-center justify-center gap-2 py-1" pointerEvents="box-none">
         {choice("light", props.lightSelected)}
         {choice("dark", props.darkSelected)}
       </View>
-      <Text
-        className="min-w-0 flex-1 px-1 text-lg font-t3-medium"
-        numberOfLines={1}
-        pointerEvents="none"
-      >
-        {props.label}
-      </Text>
+      {android ? selectBoth : label}
     </View>
   );
 }

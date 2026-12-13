@@ -1,3 +1,8 @@
+import { useIsFocused } from "@react-navigation/native";
+import { useWorkspaceEnvironments } from "../../state/workspace";
+import { useSuppressAndroidHomeFab } from "../home/FabScrollContext";
+import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
+import { useAndroidFloatingTabs } from "./appearance/AppearancePreferencesProvider";
 import { useAtomValue } from "@effect/atom-react";
 import { saveMobilePreferences, usageLimitsShowUsedAtom } from "../../state/preferences";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -20,11 +25,32 @@ import { ToolCallsAppearanceSection } from "./appearance/sections/ToolCallsAppea
 export function SettingsAppearanceRouteScreen() {
   const gt = useGT();
   const insets = useSafeAreaInsets();
+  const focused = useIsFocused();
+  const { layout, startNewTask } = useAdaptiveWorkspaceLayout();
+  const environments = useWorkspaceEnvironments();
+  const floatingTabs = useAndroidFloatingTabs();
+  // Keep the compose action clear of the theme controls in the right column.
+  const composeInHeader =
+    Platform.OS === "android" && !layout.usesSplitView && !floatingTabs && environments.length > 0;
+  useSuppressAndroidHomeFab(focused && composeInHeader);
   const showUsed = useAtomValue(usageLimitsShowUsedAtom);
   const savePreferences = useAtomCommand(saveMobilePreferences);
 
   return (
-    <SettingsScreen title={gt`Appearance`}>
+    <SettingsScreen
+      title={gt`Appearance`}
+      actions={
+        composeInHeader
+          ? [
+              {
+                accessibilityLabel: gt`New thread`,
+                icon: "square.and.pencil",
+                onPress: startNewTask,
+              },
+            ]
+          : undefined
+      }
+    >
       <ScrollView
         contentInsetAdjustmentBehavior="automatic"
         showsVerticalScrollIndicator={false}
