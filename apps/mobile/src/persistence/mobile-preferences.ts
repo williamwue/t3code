@@ -33,6 +33,7 @@ import type { ComposerEnterBehavior } from "../lib/composerEnterBehavior";
 import type { FollowUpBehavior } from "../lib/followUpBehavior";
 import type { ReviewDefaultSection } from "../features/review/reviewModel";
 import { isMicrophoneKind, type MicrophoneEntry } from "../lib/microphonePriority";
+import { readMobileEnvironmentTheme, type MobileEnvironmentTheme } from "../lib/environmentTheme";
 import { MOBILE_THEME_IDS, type MobileThemeId, type MobileThemeMode } from "../lib/mobileTheme";
 import * as MobileDatabase from "./mobile-database";
 import * as MobileSecureStorage from "./mobile-secure-storage";
@@ -147,6 +148,8 @@ export interface Preferences {
   readonly themeId?: MobileThemeId;
   readonly lightThemeId?: MobileThemeId;
   readonly darkThemeId?: MobileThemeId;
+  readonly lightEnvironmentTheme?: MobileEnvironmentTheme | null;
+  readonly darkEnvironmentTheme?: MobileEnvironmentTheme | null;
   readonly themeMode?: MobileThemeMode;
   readonly androidNavigationStyle?: AndroidNavigationStyle;
   readonly baseFontSize?: number;
@@ -267,6 +270,8 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     themeId?: MobileThemeId;
     lightThemeId?: MobileThemeId;
     darkThemeId?: MobileThemeId;
+    lightEnvironmentTheme?: MobileEnvironmentTheme | null;
+    darkEnvironmentTheme?: MobileEnvironmentTheme | null;
     themeMode?: MobileThemeMode;
     androidNavigationStyle?: AndroidNavigationStyle;
     baseFontSize?: number;
@@ -355,6 +360,10 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.notificationsOnlyWhenNeeded === "boolean") {
     preferences.notificationsOnlyWhenNeeded = parsed.notificationsOnlyWhenNeeded;
+  }
+  for (const key of ["lightEnvironmentTheme", "darkEnvironmentTheme"] as const) {
+    const selected = readMobileEnvironmentTheme(parsed[key]);
+    if (selected) preferences[key] = selected;
   }
   if (
     typeof parsed.themeId === "string" &&

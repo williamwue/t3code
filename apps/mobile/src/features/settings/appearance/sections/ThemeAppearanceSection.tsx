@@ -6,10 +6,18 @@ import { ScopedTheme, ScopedVariables } from "uniwind";
 
 import { mixThemePreviewBase, THEME_PREVIEW_RENDER_SPECS } from "@t3tools/shared/themePreview";
 
+import { useServerConfigs } from "../../../../state/entities";
+import { useSavedRemoteConnections } from "../../../../state/use-remote-environment-registry";
+import {
+  environmentThemeColors,
+  mobileEnvironmentTheme,
+  type MobileEnvironmentTheme,
+} from "../../../../lib/environmentTheme";
 import { SymbolView } from "../../../../components/ui/AppSymbol";
 import { AppText as Text } from "../../../../components/ui/AppText";
 import {
   getMobileThemePreviewColors,
+  nativeColors,
   MOBILE_THEME_OPTIONS,
   type MobileThemeAppearance,
   type MobileThemeId,
@@ -50,7 +58,7 @@ const previewPercentage = (value: number) => `${value * 100}%`;
 const PreviewOrb = memo(function PreviewOrb(props: {
   readonly appearance: MobileThemeAppearance;
   readonly compact?: boolean;
-  readonly themeId: MobileThemeId;
+  readonly theme: MobileThemeId | MobileEnvironmentTheme;
 }) {
   const idPrefix = useId().replaceAll(":", "");
   const accentGradientId = `${idPrefix}-accent-glow`;
@@ -58,9 +66,11 @@ const PreviewOrb = memo(function PreviewOrb(props: {
   const { systemColorPalettes } = useAppearancePreferences();
   const palette = systemColorPalettes?.[props.appearance];
   const colors =
-    props.themeId === "material-you" && palette
-      ? { canvas: palette.surface, accent: palette.primary, messageAction: palette.tertiary }
-      : getMobileThemePreviewColors(props.themeId, props.appearance);
+    typeof props.theme !== "string"
+      ? nativeColors(environmentThemeColors(props.theme, props.appearance))
+      : props.theme === "material-you" && palette
+        ? { canvas: palette.surface, accent: palette.primary, messageAction: palette.tertiary }
+        : getMobileThemePreviewColors(props.theme, props.appearance);
   const spec = THEME_PREVIEW_RENDER_SPECS[props.appearance];
   const accentRadius = Math.hypot(
     Math.max(spec.accent.center[0], 1 - spec.accent.center[0]),
@@ -161,7 +171,7 @@ function ThemeCard(props: {
       disabled={props.disabled}
       onPress={() => props.onSelect(appearance)}
     >
-      <PreviewOrb appearance={appearance} compact themeId={props.themeId} />
+      <PreviewOrb appearance={appearance} compact theme={props.themeId} />
       {selected ? (
         <View className="absolute -bottom-0.5 -right-0.5 size-5 items-center justify-center rounded-full border border-border bg-card">
           <SymbolView
@@ -311,11 +321,80 @@ function SectionLabel({ children }: { readonly children: string }) {
   return <Text className="px-2 text-sm font-t3-medium text-foreground-muted">{children}</Text>;
 }
 
+function EnvironmentThemeCards() {
+  const gt = useGT();
+  const m = useMessages();
+  const { environmentThemes, setEnvironmentTheme, isReady } = useAppearancePreferences();
+  const configs = useServerConfigs();
+  const { savedConnectionsById } = useSavedRemoteConnections();
+  const environments = new Set(configs.keys());
+  for (const selected of Object.values(environmentThemes)) {
+    if (selected) environments.add(selected.environmentId);
+  }
+  return [...environments].map((environmentId) => {
+    const config = configs.get(environmentId);
+    const label =
+      savedConnectionsById[environmentId]?.environmentLabel ??
+      config?.environment.label ??
+      environmentId;
+    const published = config?.environmentThemes;
+    const cards = APPEARANCE_MODES.flatMap(({ id: appearance, label: modeLabel }) => {
+      if (appearance === "system") return [];
+      const selected = environmentThemes[appearance];
+      const choices =
+        published?.map((theme) => mobileEnvironmentTheme(environmentId, theme, appearance)) ??
+        (selected?.environmentId === environmentId ? [selected] : []);
+      return choices.map((choice) => {
+        if (!choice) return null;
+        const active =
+          selected?.environmentId === environmentId && selected.themeId === choice.themeId;
+        const name = choice.name;
+        return (
+          <Pressable
+            key={choice.themeId + appearance}
+            accessibilityLabel={
+              appearance === "light"
+                ? gt`${{ theme: name }} light theme`
+                : gt`${{ theme: name }} dark theme`
+            }
+            accessibilityRole="button"
+            accessibilityState={{ disabled: !isReady, selected: active }}
+            disabled={!isReady}
+            onPress={() => setEnvironmentTheme(appearance, choice)}
+            className={cn(
+              "flex-row items-center gap-3 rounded-[24px] border-2 bg-grouped-card p-3 active:scale-[0.97]",
+              active ? "border-primary" : "border-border",
+            )}
+          >
+            <PreviewOrb appearance={appearance} compact theme={choice} />
+            <View className="min-w-0 flex-1">
+              <Text className="text-lg font-t3-medium" numberOfLines={1}>
+                {name}
+              </Text>
+              <Text className="text-sm text-foreground-muted">{m(modeLabel)}</Text>
+            </View>
+            {active ? (
+              <SymbolView name="checkmark" size={20} tintColorClassName="accent-primary" />
+            ) : null}
+          </Pressable>
+        );
+      });
+    }).filter((card) => card !== null);
+    return cards.length ? (
+      <View key={environmentId} className="gap-2">
+        <SectionLabel>{label}</SectionLabel>
+        {cards}
+      </View>
+    ) : null;
+  });
+}
+
 export function ThemeAppearanceSection() {
   const gt = useGT();
   const m = useMessages();
   const {
     isReady,
+    environmentThemes,
     setThemeIdForAppearance,
     setThemeIdForBothAppearances,
     setThemeMode,
@@ -343,6 +422,7 @@ export function ThemeAppearanceSection() {
         </View>
       </View>
 
+      <EnvironmentThemeCards />
       <View className="gap-3">
         <SectionLabel>{gt`Themes`}</SectionLabel>
         <View className="flex-row flex-wrap gap-3">
@@ -353,8 +433,8 @@ export function ThemeAppearanceSection() {
               disabled={!isReady}
               key={theme.id}
               label={themeName(theme, m)}
-              darkSelected={theme.id === themeIds.dark}
-              lightSelected={theme.id === themeIds.light}
+              darkSelected={!environmentThemes.dark && theme.id === themeIds.dark}
+              lightSelected={!environmentThemes.light && theme.id === themeIds.light}
               onSelect={(appearance) => setThemeIdForAppearance(appearance, theme.id)}
               onSelectBoth={() => setThemeIdForBothAppearances(theme.id)}
               themeId={theme.id}

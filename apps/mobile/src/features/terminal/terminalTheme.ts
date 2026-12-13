@@ -1,4 +1,7 @@
+import { environmentThemeColors, type MobileEnvironmentTheme } from "../../lib/environmentTheme";
 import {
+  flattenThemeColor,
+  createMobileThemeVariables,
   getMobileThemeColors,
   getMobileThemeVariables,
   themeColorToNativeColor,
@@ -97,19 +100,30 @@ function getPierreTerminalTheme(scheme: TerminalAppearanceScheme): TerminalTheme
 export function getMobileTerminalTheme(
   themeId: MobileThemeId,
   scheme: TerminalAppearanceScheme,
+  environmentTheme?: MobileEnvironmentTheme | null,
 ): TerminalTheme {
   const base = getPierreTerminalTheme(scheme);
   const paletteId = themeId === "material-you" ? "t3-code" : themeId;
-  const palette = getMobileThemeColors(paletteId, scheme);
-  const colors = getMobileThemeVariables(paletteId, scheme);
-  const background = themeColorToNativeColor(palette.terminalBackground);
+  const palette = environmentTheme
+    ? environmentThemeColors(environmentTheme, scheme)
+    : getMobileThemeColors(paletteId, scheme);
+  const colors = environmentTheme
+    ? createMobileThemeVariables(palette, scheme)
+    : getMobileThemeVariables(paletteId, scheme);
+  const background = flattenThemeColor(
+    themeColorToNativeColor(palette.terminalBackground),
+    base.background,
+  );
   return {
     ...base,
     background,
-    foreground: themeColorToNativeColor(palette.terminalForeground),
+    foreground: flattenThemeColor(themeColorToNativeColor(palette.terminalForeground), background),
     mutedForeground: colors["--color-foreground-muted"],
     border: colors["--color-border"],
-    cursorForeground: themeColorToNativeColor(palette.terminalCursor),
+    cursorForeground: flattenThemeColor(
+      themeColorToNativeColor(palette.terminalCursor),
+      background,
+    ),
     cursorBackground: background,
   };
 }

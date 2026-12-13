@@ -137,10 +137,11 @@ export function ThreadMcpApp(props: {
   const [closed, setClosed] = useState(false);
   const [presentedFullscreen, setPresentedFullscreen] = useState(false);
 
-  const { themeId, themeAppearance, themeVariables, systemColorsActive } =
+  const { themeId, environmentTheme, themeAppearance, themeVariables, systemColorsActive } =
     useAppearancePreferences();
   const theme = mobileHtmlRenderTheme({
     themeId,
+    environmentTheme,
     appearance: themeAppearance,
     variables: themeVariables,
     systemColors: systemColorsActive,

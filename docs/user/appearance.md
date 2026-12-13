@@ -7,7 +7,7 @@ Customize T3 Code's theme, light/dark appearance, math rendering, motion, and cu
 - **Web and desktop**: Open **Settings → Appearance** to choose a theme and light, dark, or system mode. Select the light or dark preview on a theme card to pair different themes with each mode.
   - Open theme picker from anywhere: `Cmd+Option+A` (macOS) or `Ctrl+Alt+A` (Windows/Linux), or **Change theme** in the command palette.
   - Cycle System / Light / Dark: `Cmd+Option+Shift+A` (macOS) or `Ctrl+Alt+Shift+A` (Windows/Linux), or **Change appearance** in the command palette.
-- **Mobile**: Open **Settings → Appearance**. Mobile uses its own themes and text/code/terminal preferences and does not follow environment themes.
+- **Mobile**: Open **Settings → Appearance**. Pick a built-in theme or select a palette under a connected server’s name for light or dark mode.
   - On Android 12+, **Material You** pulls colors from your wallpaper (configurable separately for light and dark), and **Material You Layout** controls Material You shapes and spacing independently of the theme.
 
 To replace the desktop interface with your own build or try live edits, see [Custom frontends on desktop](./custom-frontends.md).
@@ -47,9 +47,11 @@ An agent running on the same machine as the server in **Full access** mode can r
 
 ## Environment themes
 
-Environment themes come from the server serving your web app or the desktop app's local environment (or local [background service](./background-service.md) when the built-in local environment is off). Hosted `app.t3.codes` and remote connections do not apply them.
+On web and desktop, environment themes come from the server serving your web app or the desktop app's local environment (or local [background service](./background-service.md) when the built-in local environment is off). Hosted `app.t3.codes` and remote connections do not apply them.
 
-Select a published theme in **Settings → Appearance** to track server updates, or **Duplicate** it for an independent editable copy.
+Select a published theme in **Settings → Appearance** to track server updates. On web and desktop, choose **Duplicate** for an independent editable copy.
+
+On mobile, you choose a palette manually for each appearance. The app uses hex and OKLCH colors and ignores custom CSS and background images. It keeps the selected colors offline. If the server removes the theme, the app returns to your previous built-in theme. You can also switch back by tapping a built-in preview.
 
 Manage the server default from the CLI:
 
