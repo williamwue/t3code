@@ -16,7 +16,8 @@ import {
 import { environmentServerConfigsAtom } from "../../../state/server";
 import { useAtomValue } from "@effect/atom-react";
 import * as Equal from "effect/Equal";
-import { Atom, AsyncResult } from "effect/reactivity";
+import * as Atom from "effect/reactivity/Atom";
+import * as AsyncResult from "effect/reactivity/AsyncResult";
 
 import { ScopedTheme, ScopedVariables, Uniwind } from "uniwind";
 

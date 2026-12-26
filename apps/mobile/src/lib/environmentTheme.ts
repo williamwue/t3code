@@ -1,4 +1,5 @@
-import { EnvironmentId, EnvironmentThemeId, type EnvironmentTheme } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentThemeId, type EnvironmentTheme } from "@t3tools/contracts/server";
 import {
   THEME_COLOR_ROLES,
   UNPUBLISHABLE_THEME_IDS,

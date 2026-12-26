@@ -1,5 +1,6 @@
 import { nyxPlusStyles } from "./nyxPlus";
-import { EnvironmentId, type EnvironmentTheme } from "@t3tools/contracts";
+import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
+import type { EnvironmentTheme } from "@t3tools/contracts/server";
 import {
   mobileEnvironmentTheme,
   readMobileEnvironmentTheme,
