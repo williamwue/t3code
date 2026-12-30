@@ -7,7 +7,7 @@ Customize T3 Code's theme, light/dark appearance, math rendering, motion, and cu
 - **Web and desktop**: Open **Settings → Appearance** to choose a theme and light, dark, or system mode. Select the light or dark preview on a theme card to pair different themes with each mode.
   - Open theme picker from anywhere: `Cmd+Option+A` (macOS) or `Ctrl+Alt+A` (Windows/Linux), or **Change theme** in the command palette.
   - Cycle System / Light / Dark: `Cmd+Option+Shift+A` (macOS) or `Ctrl+Alt+Shift+A` (Windows/Linux), or **Change appearance** in the command palette.
-- **Mobile**: Open **Settings → Appearance**. Pick a built-in theme or select a palette under a connected server’s name for light or dark mode.
+- **Mobile**: Open **Settings → Appearance**. Pick a built-in theme, create or import a custom theme, or select a read-only palette under a connected server’s name for light or dark mode.
   - On Android 12+, **Material You** pulls colors from your wallpaper (configurable separately for light and dark), and **Material You Layout** controls Material You shapes and spacing independently of the theme.
 
 To replace the desktop interface with your own build or try live edits, see [Custom frontends on desktop](./custom-frontends.md).
@@ -53,7 +53,7 @@ On web and desktop, environment themes come from the server serving your web app
 
 Select a published theme in **Settings → Appearance** to track server updates. On web and desktop, choose **Duplicate** for an independent editable copy.
 
-On mobile, you choose a palette manually for each appearance. The app uses hex and OKLCH colors and ignores custom CSS and background images. It keeps the selected colors offline. If the server removes the theme, the app returns to your previous built-in theme. You can also switch back by tapping a built-in preview.
+On mobile, you choose a palette manually for each appearance. The app uses hex and OKLCH colors and ignores custom CSS and background images. It keeps the selected colors offline. If the server removes the theme, the app returns to your previous local theme, falling back to the default if it is unavailable. Selecting a built-in or custom theme replaces the server selection for the chosen appearance.
 
 Manage the server default from the CLI:
 
