@@ -3,11 +3,15 @@ import { EnvironmentThemeId, type EnvironmentTheme } from "@t3tools/contracts/se
 import {
   THEME_COLOR_ROLES,
   UNPUBLISHABLE_THEME_IDS,
+  type ThemeDefinition,
   type ThemeColors,
   type ThemeColorRole,
 } from "@t3tools/shared/themePalettes";
 import * as Schema from "effect/Schema";
 import {
+  customMobileThemeId,
+  mobileThemeAppearances,
+  type MobileThemeIds,
   DEFAULT_MOBILE_THEME_ID,
   getMobileThemeColors,
   themeColorToNativeColor,
@@ -123,5 +127,44 @@ export function environmentThemeColors(
       colors.messageActionForeground ??
       (colors.messageAction ? undefined : colors.accentForeground) ??
       themeColorWithContrast(base.messageActionForeground, themeColorToNativeColor(action)),
+  };
+}
+
+// Runtime only. Keep saved local choices intact for offline recovery and removal.
+export function mobileThemeCatalog(
+  local: MobileThemeIds,
+  installed: readonly ThemeDefinition[],
+  selected: Readonly<Record<MobileThemeAppearance, MobileEnvironmentTheme | null>>,
+) {
+  if (!selected.light && !selected.dark) return { themeIds: local, customThemes: installed };
+  const themeIds = { ...local };
+  const customThemes = [...installed];
+  for (const appearance of ["light", "dark"] as const) {
+    const theme = selected[appearance];
+    if (!theme) continue;
+    const colors = environmentThemeColors(theme, appearance);
+    if (
+      appearance === "dark" &&
+      selected.light?.environmentId === theme.environmentId &&
+      selected.light.themeId === theme.themeId
+    ) {
+      const index = customThemes.length - 1;
+      customThemes[index] = { ...customThemes[index]!, variants: { dark: colors } };
+      themeIds.dark = themeIds.light;
+      continue;
+    }
+    let id = "env:" + JSON.stringify([theme.environmentId, theme.themeId]);
+    while (customThemes.some((entry) => entry.id === id)) id += ":";
+    customThemes.push({ id, label: theme.name, appearance, colors });
+    themeIds[appearance] = customMobileThemeId({ id });
+  }
+  return { themeIds, customThemes };
+}
+
+export function environmentSelectionPatch(selected?: ThemeDefinition) {
+  const modes = selected ? mobileThemeAppearances(selected) : [];
+  return {
+    ...(modes.includes("light") ? { lightEnvironmentTheme: null } : {}),
+    ...(modes.includes("dark") ? { darkEnvironmentTheme: null } : {}),
   };
 }

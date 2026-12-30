@@ -1,3 +1,4 @@
+import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 import { wordDiffCannotStayWithinCoverage } from "@t3tools/client-runtime/word-diff-coverage";
 import { cutLineNoteStart } from "@t3tools/shared/diffCutLines";
 import { diffChangeMarker, findDiffExcerptInRows } from "@t3tools/shared/diffExcerpt";
@@ -231,8 +232,9 @@ export function createNativeReviewDiffTheme(
   scheme: TerminalAppearanceScheme,
   themeId: MobileThemeId,
   appTheme: MobileThemeVariables,
+  customThemes?: readonly ThemeDefinition[],
 ): NativeReviewDiffTheme {
-  const terminalTheme = getMobileTerminalTheme(themeId, scheme);
+  const terminalTheme = getMobileTerminalTheme(themeId, scheme, customThemes);
   const [, terminalRed] = terminalTheme.palette;
   // Swift and Android disagree on alpha-byte order; flatten to shared opaque #RRGGBB.
   const screen = opaqueNativeHexColor(

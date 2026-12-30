@@ -120,8 +120,8 @@ export function ComposerContextSheet(props: {
   const locale = useFormattingLocale();
   const reviewColors = useReviewCommentColors();
   const insets = useSafeAreaInsets();
-  const { themeId, themeAppearance, environmentTheme } = useAppearancePreferences();
-  const terminalTheme = getMobileTerminalTheme(themeId, themeAppearance, environmentTheme);
+  const { themeId, customThemes, themeAppearance } = useAppearancePreferences();
+  const terminalTheme = getMobileTerminalTheme(themeId, themeAppearance, customThemes);
   const record = props.record;
   const localAttachment =
     record && "attachmentId" in record

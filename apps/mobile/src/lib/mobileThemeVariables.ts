@@ -1,7 +1,7 @@
-import { environmentThemeColors, type MobileEnvironmentTheme } from "./environmentTheme";
+import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 import defaultThemeVariables from "../../generated-uniwind-default-theme-variables.json";
 import {
-  createMobileThemeVariables,
+  iconTileColor,
   DEFAULT_MOBILE_THEME_ID,
   flattenThemeColor,
   getMobileThemeVariables,
@@ -48,26 +48,21 @@ export function getMobileThemeRuntimeVariables(
   themeId: MobileThemeId,
   appearance: MobileThemeAppearance,
   platform: string,
-  environmentTheme?: MobileEnvironmentTheme | null,
+  customThemes?: ReadonlyArray<ThemeDefinition>,
 ): MobileThemeVariables {
-  return withVisibleSelection(
-    platformThemeVariables(themeId, appearance, platform, environmentTheme),
-  );
+  return withVisibleSelection(platformThemeVariables(themeId, appearance, platform, customThemes));
 }
 
 function platformThemeVariables(
   themeId: MobileThemeId,
   appearance: MobileThemeAppearance,
   platform: string,
-  environmentTheme?: MobileEnvironmentTheme | null,
+  customThemes: ReadonlyArray<ThemeDefinition> | undefined,
 ): MobileThemeVariables {
-  const paletteId = themeId === "material-you" ? DEFAULT_MOBILE_THEME_ID : themeId;
-  const usesDefaultPalette = !environmentTheme && paletteId === DEFAULT_MOBILE_THEME_ID;
-  const variables = environmentTheme
-    ? createMobileThemeVariables(environmentThemeColors(environmentTheme, appearance), appearance)
-    : usesDefaultPalette
-      ? defaults[appearance]
-      : getMobileThemeVariables(paletteId, appearance);
+  const usesDefaultPalette = themeId === DEFAULT_MOBILE_THEME_ID || themeId === "material-you";
+  const variables = usesDefaultPalette
+    ? defaults[appearance]
+    : getMobileThemeVariables(themeId, appearance, customThemes);
   const frame = themeColorWithAlpha(
     variables[usesDefaultPalette ? "--color-row-hover" : "--color-drawer"],
     1,
@@ -102,5 +97,6 @@ function platformThemeVariables(
     "--color-header-foreground": variables["--color-drawer-foreground"],
     "--color-drawer": screen,
     "--color-grouped-card": groupedCard,
+    "--color-icon-tile": iconTileColor(groupedCard, variables["--color-subtle-strong"]),
   };
 }

@@ -1,4 +1,4 @@
-import { environmentThemeColors, type MobileEnvironmentTheme } from "./environmentTheme";
+import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 import { HTML_RENDER_DEFAULT_FONTS, htmlRenderTheme } from "@t3tools/shared/htmlRender";
 
 import {
@@ -13,19 +13,18 @@ import {
 /** WebViews cannot load bundled app fonts; use system stacks. */
 export function mobileHtmlRenderTheme(input: {
   readonly themeId: MobileThemeId;
-  readonly environmentTheme?: MobileEnvironmentTheme | null;
+  readonly customThemes: ReadonlyArray<ThemeDefinition>;
   readonly appearance: MobileThemeAppearance;
   readonly variables: MobileThemeVariables;
   readonly systemColors: boolean;
   readonly platform: string;
 }) {
   const { variables: v } = input;
-  const palette = input.environmentTheme
-    ? environmentThemeColors(input.environmentTheme, input.appearance)
-    : getMobileThemeColors(
-        input.themeId === "material-you" ? DEFAULT_MOBILE_THEME_ID : input.themeId,
-        input.appearance,
-      );
+  const palette = getMobileThemeColors(
+    input.themeId === "material-you" ? DEFAULT_MOBILE_THEME_ID : input.themeId,
+    input.appearance,
+    input.customThemes,
+  );
   const colors = nativeColors(
     input.systemColors
       ? {

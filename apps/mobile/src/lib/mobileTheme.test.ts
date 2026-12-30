@@ -2,6 +2,8 @@ import { nyxPlusStyles } from "./nyxPlus";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { EnvironmentTheme } from "@t3tools/contracts/server";
 import {
+  mobileThemeCatalog,
+  environmentSelectionPatch,
   mobileEnvironmentTheme,
   readMobileEnvironmentTheme,
   resolveMobileEnvironmentTheme,
@@ -89,7 +91,14 @@ describe("mobile themes", () => {
     const updated = { ...published, colors: { canvas: "#112233" } };
     const configs = new Map([[other, { environmentThemes: [updated] }]]);
     const offline = resolveMobileEnvironmentTheme(restored, "dark", configs);
-    const variables = getMobileThemeRuntimeVariables("material-you", "dark", "android", offline);
+    const local = { light: "iris", dark: "material-you" } as const;
+    const active = mobileThemeCatalog(local, [], { dark: offline, light: null });
+    const variables = getMobileThemeRuntimeVariables(
+      active.themeIds.dark,
+      "dark",
+      "android",
+      active.customThemes,
+    );
     expect(variables["--color-screen"]).toBe("#000000");
     expect(variables["--color-primary"]).toBe("#7f78e6");
     expect(variables["--color-user-bubble"]).toBe("#1e1b48");
@@ -98,9 +107,11 @@ describe("mobile themes", () => {
     configs.set(id, { environmentThemes: [] });
     const removed = resolveMobileEnvironmentTheme(restored, "dark", configs);
     expect(removed).toBeNull();
-    expect(getMobileThemeRuntimeVariables("iris", "dark", "android", removed)).toEqual(
-      getMobileThemeRuntimeVariables("iris", "dark", "android"),
-    );
+    expect(mobileThemeCatalog(local, [], { dark: removed, light: null }).themeIds).toEqual(local);
+    expect(environmentSelectionPatch(active.customThemes[0])).toEqual({
+      darkEnvironmentTheme: null,
+    });
+    expect(environmentSelectionPatch()).toEqual({});
   });
 
   it("selects a seed palette or its opposite variant without mixing appearances", () => {
@@ -113,13 +124,27 @@ describe("mobile themes", () => {
       accent: "#abc",
       variants: { light: { canvas: "oklch(1 0 0)", accent: "#123456" } },
     };
+    const local = { light: "iris", dark: "iris" } as const;
+    const choices = {
+      light: mobileEnvironmentTheme(id, theme, "light"),
+      dark: mobileEnvironmentTheme(id, theme, "dark"),
+    };
+    const { themeIds, customThemes } = mobileThemeCatalog(local, [], choices);
+    expect(themeIds.light).toBe(themeIds.dark);
+    expect(customThemes).toHaveLength(1);
+    expect(environmentSelectionPatch(customThemes[0])).toEqual({
+      lightEnvironmentTheme: null,
+      darkEnvironmentTheme: null,
+    });
+    const collision = mobileThemeCatalog(local, customThemes, choices);
+    expect(collision.themeIds.dark).not.toBe(themeIds.dark);
+    const other = mobileThemeCatalog(local, [], {
+      ...choices,
+      light: mobileEnvironmentTheme(EnvironmentId.make("other"), theme, "light"),
+    });
+    expect(other.themeIds.light).not.toBe(other.themeIds.dark);
     const variables = (appearance: "light" | "dark") =>
-      getMobileThemeRuntimeVariables(
-        "iris",
-        appearance,
-        "android",
-        mobileEnvironmentTheme(id, theme, appearance),
-      );
+      getMobileThemeRuntimeVariables(themeIds[appearance], appearance, "android", customThemes);
     expect(variables("dark")["--color-primary"]).toBe("#aabbcc");
     expect(variables("light")["--color-screen"]).toBe("#ffffff");
     expect(variables("light")["--color-primary"]).toBe("#123456");
