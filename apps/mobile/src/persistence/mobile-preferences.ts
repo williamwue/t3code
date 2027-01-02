@@ -33,7 +33,6 @@ import type { ComposerEnterBehavior } from "../lib/composerEnterBehavior";
 import type { FollowUpBehavior } from "../lib/followUpBehavior";
 import type { ReviewDefaultSection } from "../features/review/reviewModel";
 import { isMicrophoneKind, type MicrophoneEntry } from "../lib/microphonePriority";
-import { readMobileEnvironmentTheme, type MobileEnvironmentTheme } from "../lib/environmentTheme";
 import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 import {
   isMobileThemeId,
@@ -157,8 +156,6 @@ export interface Preferences {
   readonly themeId?: MobileThemeId;
   readonly lightThemeId?: MobileThemeId;
   readonly darkThemeId?: MobileThemeId;
-  readonly lightEnvironmentTheme?: MobileEnvironmentTheme | null;
-  readonly darkEnvironmentTheme?: MobileEnvironmentTheme | null;
   /** Themes added on this device; the theme ids name them as `custom:<id>`. */
   readonly customThemes?: ReadonlyArray<ThemeDefinition>;
   readonly themeMode?: MobileThemeMode;
@@ -307,8 +304,6 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     themeId?: MobileThemeId;
     lightThemeId?: MobileThemeId;
     darkThemeId?: MobileThemeId;
-    lightEnvironmentTheme?: MobileEnvironmentTheme | null;
-    darkEnvironmentTheme?: MobileEnvironmentTheme | null;
     customThemes?: ReadonlyArray<ThemeDefinition>;
     themeMode?: MobileThemeMode;
     androidNavigationStyle?: AndroidNavigationStyle;
@@ -414,10 +409,6 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.notificationsOnlyWhenNeeded === "boolean") {
     preferences.notificationsOnlyWhenNeeded = parsed.notificationsOnlyWhenNeeded;
-  }
-  for (const key of ["lightEnvironmentTheme", "darkEnvironmentTheme"] as const) {
-    const selected = readMobileEnvironmentTheme(parsed[key]);
-    if (selected || parsed[key] === null) preferences[key] = selected;
   }
   if (parsed.customThemes !== undefined) {
     preferences.customThemes = readSavedMobileThemes(parsed.customThemes);

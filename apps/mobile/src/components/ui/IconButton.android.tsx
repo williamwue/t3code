@@ -1,5 +1,12 @@
 import type { IconButtonProps } from "./IconButton.types";
-import { Pressable } from "react-native";
+import { NativeThemeHost } from "./NativeThemeHost.android";
+import {
+  FilledIconButton,
+  FilledTonalIconButton,
+  IconButton as ComposeIconButton,
+} from "@expo/ui/jetpack-compose";
+import { semantics, size } from "@expo/ui/jetpack-compose/modifiers";
+import { View } from "react-native";
 
 import { useControlTheme } from "./useControlTheme";
 import { useAndroidControlSizing } from "./useAndroidControlSizing";
@@ -9,6 +16,12 @@ export function IconButton(props: IconButtonProps) {
   const { colors } = useControlTheme();
   const { iconSize, buttonSize } = useAndroidControlSizing();
   const variant = props.variant ?? "standard";
+  const Component =
+    variant === "standard"
+      ? ComposeIconButton
+      : variant === "tonal"
+        ? FilledTonalIconButton
+        : FilledIconButton;
   const containerColor =
     variant === "primary"
       ? colors["--color-primary"]
@@ -24,32 +37,59 @@ export function IconButton(props: IconButtonProps) {
         : variant === "tonal"
           ? "accent-secondary-foreground"
           : (props.tintColorClassName ?? "accent-foreground");
+  // Expo's semantics modifier has no selected state, so React Native labels toggles.
+  const toggle = props.selected !== undefined;
+  const dimensions = size(buttonSize, buttonSize);
   return (
-    <Pressable
-      accessibilityLabel={props.accessibilityLabel}
-      accessibilityRole="button"
-      accessibilityState={{ disabled: Boolean(props.disabled), selected: props.selected }}
-      disabled={props.disabled}
-      onPress={props.onPress}
-      android_ripple={{ foreground: true, radius: buttonSize / 2 }}
-      className="items-center justify-center overflow-hidden rounded-full"
-      style={{
-        width: buttonSize,
-        height: buttonSize,
-        backgroundColor:
-          variant === "standard"
-            ? undefined
-            : props.disabled
-              ? colors["--color-subtle-strong"]
-              : containerColor,
-      }}
+    <View
+      {...(toggle && {
+        accessible: true,
+        accessibilityLabel: props.accessibilityLabel,
+        accessibilityRole: "button",
+        accessibilityState: { disabled: Boolean(props.disabled), selected: props.selected },
+        accessibilityActions: [{ name: "activate" }],
+        onAccessibilityAction: () => {
+          if (!props.disabled) props.onPress?.();
+        },
+      })}
+      style={{ width: buttonSize, height: buttonSize }}
     >
-      <SymbolView
-        name={props.icon === "ellipsis" ? { ios: "ellipsis", android: "more_vert" } : props.icon}
-        size={iconSize * (props.iconScale ?? 1)}
-        tintColorClassName={iconTint}
-        type="monochrome"
-      />
-    </Pressable>
+      <View importantForAccessibility={toggle ? "no-hide-descendants" : "auto"}>
+        <NativeThemeHost
+          ignoreSafeAreaKeyboardInsets
+          style={{ width: buttonSize, height: buttonSize }}
+        >
+          <Component
+            onClick={props.onPress}
+            enabled={!props.disabled}
+            modifiers={
+              toggle
+                ? [dimensions]
+                : [dimensions, semantics({ contentDescription: props.accessibilityLabel })]
+            }
+            colors={
+              variant === "standard"
+                ? undefined
+                : { containerColor, disabledContainerColor: colors["--color-subtle-strong"] }
+            }
+          >
+            {null}
+          </Component>
+        </NativeThemeHost>
+      </View>
+      {/* Keep RN SVG measurement outside Compose; the native button owns touch and ripple. */}
+      <View
+        importantForAccessibility="no-hide-descendants"
+        pointerEvents="none"
+        className="absolute inset-0 items-center justify-center"
+      >
+        <SymbolView
+          name={props.icon === "ellipsis" ? { ios: "ellipsis", android: "more_vert" } : props.icon}
+          size={iconSize * (props.iconScale ?? 1)}
+          tintColorClassName={iconTint}
+          type="monochrome"
+        />
+      </View>
+    </View>
   );
 }

@@ -86,7 +86,7 @@ export function CustomThemeMenu(props: {
 export function AddThemeCard(props: { readonly disabled: boolean; readonly onCreate: () => void }) {
   const gt = useGT();
   const m = useMessages();
-  const { userCustomThemes: customThemes, saveCustomTheme } = useAppearancePreferences();
+  const { customThemes, saveCustomTheme } = useAppearancePreferences();
 
   const fail = (cause: unknown) =>
     Dialog.alert(
@@ -175,11 +175,7 @@ export function ThemeEditorSheet(props: {
 }) {
   const gt = useGT();
   const m = useMessages();
-  const {
-    userCustomThemes: customThemes,
-    saveCustomTheme,
-    themeAppearance,
-  } = useAppearancePreferences();
+  const { customThemes, saveCustomTheme, themeAppearance } = useAppearancePreferences();
   const [initial] = useState(() => themeDraft(props.theme));
   const [draft, setDraft] = useState(initial);
   const [appearance, setAppearance] = useState<MobileThemeAppearance>(() =>

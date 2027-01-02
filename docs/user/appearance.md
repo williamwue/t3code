@@ -25,11 +25,9 @@ Ask a Full access agent to publish an environment theme or arrange sidebar rows.
 
 ## Environment themes
 
-On web and desktop, environment themes come from the server serving your web app or the desktop app's local environment (or local [background service](./background-service.md) when the built-in local environment is off). Hosted `app.t3.codes` and remote connections do not apply them.
+Environment themes come from the server serving your web app or the desktop app's local environment (or local [background service](./background-service.md) when the built-in local environment is off). Hosted `app.t3.codes` and remote connections do not apply them.
 
-Select a published theme in **Settings → Appearance** to track server updates. On web and desktop, choose **Duplicate** for an independent editable copy.
-
-On mobile, select a read-only palette under a connected server’s name for light or dark mode. The app uses hex and OKLCH colors and ignores custom CSS and background images. It keeps the selected colors offline. If the server removes the theme, the app returns to your previous local theme, falling back to the default if it is unavailable. Selecting a built-in or custom theme replaces the server selection for the chosen appearance.
+Select a published theme in **Settings → Appearance** to track server updates, or **Duplicate** it for an independent editable copy.
 
 Manage the server default from the CLI:
 

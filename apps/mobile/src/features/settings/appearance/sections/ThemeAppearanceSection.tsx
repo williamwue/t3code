@@ -1,24 +1,16 @@
 import { msg, useGT, useMessages, type Msg } from "gt-react-native";
 import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 import { memo, useId, useState, type ReactNode } from "react";
-import { Platform, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
 import { ScopedTheme, ScopedVariables } from "uniwind";
 
 import { mixThemePreviewBase, THEME_PREVIEW_RENDER_SPECS } from "@t3tools/shared/themePreview";
 
-import { useServerConfigs } from "../../../../state/entities";
-import { useSavedRemoteConnections } from "../../../../state/use-remote-environment-registry";
-import {
-  environmentThemeColors,
-  mobileEnvironmentTheme,
-  type MobileEnvironmentTheme,
-} from "../../../../lib/environmentTheme";
 import { SymbolView } from "../../../../components/ui/AppSymbol";
 import { AppText as Text } from "../../../../components/ui/AppText";
 import {
   getMobileThemePreviewColors,
-  nativeColors,
   customMobileThemeId,
   MOBILE_THEME_OPTIONS,
   mobileThemeAppearances,
@@ -30,7 +22,7 @@ import {
 import { getMobileUniwindThemeName } from "../../../../lib/mobileThemeRuntime";
 import type { MessageResolver } from "../../../../i18n/messages";
 import { cn } from "../../../../lib/cn";
-import { useAppearancePreferences, useNyxPlus } from "../AppearancePreferencesProvider";
+import { useAppearancePreferences } from "../AppearancePreferencesProvider";
 import { AddThemeCard, CustomThemeMenu, ThemeEditorSheet } from "../components/CustomThemes";
 import { ThemePreviewPane } from "../components/ThemePreviewPane";
 
@@ -63,7 +55,7 @@ const previewPercentage = (value: number) => `${value * 100}%`;
 const PreviewOrb = memo(function PreviewOrb(props: {
   readonly appearance: MobileThemeAppearance;
   readonly compact?: boolean;
-  readonly theme: MobileThemeId | MobileEnvironmentTheme;
+  readonly themeId: MobileThemeId;
 }) {
   const idPrefix = useId().replaceAll(":", "");
   const accentGradientId = `${idPrefix}-accent-glow`;
@@ -71,11 +63,9 @@ const PreviewOrb = memo(function PreviewOrb(props: {
   const { systemColorPalettes, customThemes } = useAppearancePreferences();
   const palette = systemColorPalettes?.[props.appearance];
   const colors =
-    typeof props.theme !== "string"
-      ? nativeColors(environmentThemeColors(props.theme, props.appearance))
-      : props.theme === "material-you" && palette
-        ? { canvas: palette.surface, accent: palette.primary, messageAction: palette.tertiary }
-        : getMobileThemePreviewColors(props.theme, props.appearance, customThemes);
+    props.themeId === "material-you" && palette
+      ? { canvas: palette.surface, accent: palette.primary, messageAction: palette.tertiary }
+      : getMobileThemePreviewColors(props.themeId, props.appearance, customThemes);
   const spec = THEME_PREVIEW_RENDER_SPECS[props.appearance];
   const accentRadius = Math.hypot(
     Math.max(spec.accent.center[0], 1 - spec.accent.center[0]),
@@ -181,7 +171,7 @@ function ThemeCard(props: {
       disabled={props.disabled}
       onPress={() => props.onSelect(appearance)}
     >
-      <PreviewOrb appearance={appearance} compact theme={props.themeId} />
+      <PreviewOrb appearance={appearance} compact themeId={props.themeId} />
       {selected ? (
         <View className="absolute -bottom-0.5 -right-0.5 size-5 items-center justify-center rounded-full border border-border bg-card">
           <SymbolView
@@ -196,52 +186,34 @@ function ThemeCard(props: {
     </Pressable>
   );
 
-  const label = (
-    <Text
-      className="min-w-0 px-1 text-lg font-t3-medium ios:flex-1"
-      numberOfLines={1}
-      pointerEvents="none"
-    >
-      {props.label}
-    </Text>
-  );
-  const android = Platform.OS === "android";
-  const selectBoth = (
-    <Pressable
-      accessibilityHint={gt`Sets both light and dark appearances`}
-      accessibilityLabel={gt`${{ theme: props.label }} theme`}
-      accessibilityRole="button"
-      accessibilityState={{
-        disabled: props.disabled,
-        selected:
-          (props.lightSelected || !appearances.includes("light")) &&
-          (props.darkSelected || !appearances.includes("dark")),
-      }}
-      className={
-        android
-          ? "min-h-[48px] flex-1 justify-center rounded-b-[24px] px-2 active:bg-subtle"
-          : "absolute inset-0 rounded-[24px] active:bg-subtle"
-      }
-      disabled={props.disabled}
-      onPress={props.onSelectBoth}
-    >
-      {android ? label : null}
-    </Pressable>
-  );
   return (
-    <View
-      className={cn(
-        "min-w-36 flex-1 basis-[47%] rounded-[24px] border border-border bg-grouped-card",
-        android ? "pt-4" : "gap-3 px-2 py-4",
-      )}
-    >
-      {android ? null : selectBoth}
+    <View className="min-w-36 flex-1 basis-[47%] gap-3 rounded-[24px] border border-border bg-grouped-card px-2 py-4">
+      <Pressable
+        accessibilityHint={gt`Sets both light and dark appearances`}
+        accessibilityLabel={gt`${{ theme: props.label }} theme`}
+        accessibilityRole="button"
+        accessibilityState={{
+          disabled: props.disabled,
+          selected:
+            (props.lightSelected || !appearances.includes("light")) &&
+            (props.darkSelected || !appearances.includes("dark")),
+        }}
+        className="absolute inset-0 rounded-[24px] active:bg-subtle"
+        disabled={props.disabled}
+        onPress={props.onSelectBoth}
+      />
       <View className="flex-row items-center justify-center gap-2 py-1" pointerEvents="box-none">
         {appearances.includes("light") ? choice("light", props.lightSelected) : null}
         {appearances.includes("dark") ? choice("dark", props.darkSelected) : null}
       </View>
       <View className="flex-row items-center" pointerEvents="box-none">
-        {android ? selectBoth : label}
+        <Text
+          className="min-w-0 flex-1 px-1 text-lg font-t3-medium"
+          numberOfLines={1}
+          pointerEvents="none"
+        >
+          {props.label}
+        </Text>
         {props.menu}
       </View>
     </View>
@@ -325,89 +297,18 @@ function SectionLabel({ children }: { readonly children: string }) {
   return <Text className="px-2 text-sm font-t3-medium text-foreground-muted">{children}</Text>;
 }
 
-function EnvironmentThemeCards() {
-  const nyx = useNyxPlus();
-  const gt = useGT();
-  const m = useMessages();
-  const { environmentThemes, setEnvironmentTheme, isReady } = useAppearancePreferences();
-  const configs = useServerConfigs();
-  const { savedConnectionsById } = useSavedRemoteConnections();
-  const environments = new Set(configs.keys());
-  for (const selected of Object.values(environmentThemes)) {
-    if (selected) environments.add(selected.environmentId);
-  }
-  return [...environments].map((environmentId) => {
-    const config = configs.get(environmentId);
-    const label =
-      savedConnectionsById[environmentId]?.environmentLabel ??
-      config?.environment.label ??
-      environmentId;
-    const published = config?.environmentThemes;
-    const cards = APPEARANCE_MODES.flatMap(({ id: appearance, label: modeLabel }) => {
-      if (appearance === "system") return [];
-      const selected = environmentThemes[appearance];
-      const choices =
-        published?.map((theme) => mobileEnvironmentTheme(environmentId, theme, appearance)) ??
-        (selected?.environmentId === environmentId ? [selected] : []);
-      return choices.map((choice) => {
-        if (!choice) return null;
-        const active =
-          selected?.environmentId === environmentId && selected.themeId === choice.themeId;
-        const name = choice.name;
-        return (
-          <Pressable
-            key={choice.themeId + appearance}
-            accessibilityLabel={
-              appearance === "light"
-                ? gt`${{ theme: name }} light theme`
-                : gt`${{ theme: name }} dark theme`
-            }
-            accessibilityRole="button"
-            accessibilityState={{ disabled: !isReady, selected: active }}
-            style={active ? nyx?.selected : undefined}
-            disabled={!isReady}
-            onPress={() => setEnvironmentTheme(appearance, choice)}
-            className={cn(
-              "flex-row items-center gap-3 rounded-[24px] border-2 bg-grouped-card p-3 active:scale-[0.97]",
-              active ? "border-primary" : "border-border",
-            )}
-          >
-            <PreviewOrb appearance={appearance} compact theme={choice} />
-            <View className="min-w-0 flex-1">
-              <Text className="text-lg font-t3-medium" numberOfLines={1}>
-                {name}
-              </Text>
-              <Text className="text-sm text-foreground-muted">{m(modeLabel)}</Text>
-            </View>
-            {active ? (
-              <SymbolView name="checkmark" size={20} tintColorClassName="accent-primary" />
-            ) : null}
-          </Pressable>
-        );
-      });
-    }).filter((card) => card !== null);
-    return cards.length ? (
-      <View key={environmentId} className="gap-2">
-        <SectionLabel>{label}</SectionLabel>
-        {cards}
-      </View>
-    ) : null;
-  });
-}
-
 export function ThemeAppearanceSection() {
   const gt = useGT();
   const m = useMessages();
   const {
     isReady,
-    environmentThemes,
     setThemeIdForAppearance,
     setThemeIdForBothAppearances,
     setThemeMode,
     themeIds,
     themeMode,
     systemColorsAvailable,
-    userCustomThemes,
+    customThemes,
   } = useAppearancePreferences();
   // What the open editor changes: a theme, or null for a new one.
   const [editing, setEditing] = useState<{ readonly theme: ThemeDefinition | null } | null>(null);
@@ -431,7 +332,6 @@ export function ThemeAppearanceSection() {
         </View>
       </View>
 
-      <EnvironmentThemeCards />
       <View className="gap-3">
         <SectionLabel>{gt`Themes`}</SectionLabel>
         <View className="flex-row flex-wrap gap-3">
@@ -442,14 +342,14 @@ export function ThemeAppearanceSection() {
               disabled={!isReady}
               key={theme.id}
               label={themeName(theme, m)}
-              darkSelected={!environmentThemes.dark && theme.id === themeIds.dark}
-              lightSelected={!environmentThemes.light && theme.id === themeIds.light}
+              darkSelected={theme.id === themeIds.dark}
+              lightSelected={theme.id === themeIds.light}
               onSelect={(appearance) => setThemeIdForAppearance(appearance, theme.id)}
               onSelectBoth={() => setThemeIdForBothAppearances(theme.id)}
               themeId={theme.id}
             />
           ))}
-          {userCustomThemes.map((theme) => {
+          {customThemes.map((theme) => {
             const id = customMobileThemeId(theme);
             const appearances = mobileThemeAppearances(theme);
             return (

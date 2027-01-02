@@ -35,7 +35,6 @@ const layerSnapshotLoader = Layer.mergeAll(
 const serverConfigOptions = {
   omitKeybindings: true,
   sparseSettings: true,
-  environmentThemes: true,
   usageLimitSources: true,
   hostPressure: true,
   usageLimitsCommand: true,
