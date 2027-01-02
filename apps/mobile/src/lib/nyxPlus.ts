@@ -2,10 +2,14 @@ import { getThemeColorsForAppearance, type ThemeDefinition } from "@t3tools/shar
 import type { ViewStyle } from "react-native";
 
 import {
+  customThemesPatch,
   findCustomMobileTheme,
   type MobileThemeAppearance,
   type MobileThemeId,
 } from "./mobileTheme";
+import { BUNDLED_NYX_PLUS_THEME, BUNDLED_NYX_PLUS_THEME_ID } from "./nyxPlusTheme";
+
+export { BUNDLED_NYX_PLUS_THEME, BUNDLED_NYX_PLUS_THEME_ID };
 
 export type NyxBackdropSurface = "empty" | "chat" | "list";
 
@@ -117,6 +121,86 @@ const NYX_THEMES = {
 
 const NYX_THEME_ID_PATTERN = /^nyx(?:-plus)?(?:-\d+)?$/;
 const NYX_THEME_LABEL_PATTERN = /^nyx(?:[\s-]+plus|\s*\+)?(?:\s*(?:\(\d+\)|\d+))?$/;
+const NO_CUSTOM_THEMES: ReadonlyArray<ThemeDefinition> = [];
+const ANDROID_DEFAULT_CUSTOM_THEMES: ReadonlyArray<ThemeDefinition> = [BUNDLED_NYX_PLUS_THEME];
+
+export interface AndroidThemeSelectionPreferences {
+  readonly themeId?: MobileThemeId;
+  readonly lightThemeId?: MobileThemeId;
+  readonly darkThemeId?: MobileThemeId;
+  readonly customThemes?: ReadonlyArray<ThemeDefinition>;
+}
+
+export function withBundledAndroidThemes(
+  platform: string,
+  storedThemes: ReadonlyArray<ThemeDefinition>,
+): ReadonlyArray<ThemeDefinition> {
+  if (platform !== "android") return storedThemes;
+  if (storedThemes.length === 0) return ANDROID_DEFAULT_CUSTOM_THEMES;
+  if (storedThemes.some((theme) => theme.id === BUNDLED_NYX_PLUS_THEME.id)) return storedThemes;
+  return [BUNDLED_NYX_PLUS_THEME, ...storedThemes];
+}
+
+export function withDefaultAndroidPreferences<T extends AndroidThemeSelectionPreferences>(
+  platform: string,
+  storedPreferences: T,
+): T & { readonly customThemes?: ReadonlyArray<ThemeDefinition> } {
+  if (platform !== "android") return storedPreferences;
+  const storedThemes = storedPreferences.customThemes ?? NO_CUSTOM_THEMES;
+  const customThemes = withBundledAndroidThemes(platform, storedThemes);
+  const hasExplicitFallback = storedPreferences.themeId !== undefined;
+  const lightThemeId =
+    storedPreferences.lightThemeId === undefined && !hasExplicitFallback
+      ? BUNDLED_NYX_PLUS_THEME_ID
+      : storedPreferences.lightThemeId;
+  const darkThemeId =
+    storedPreferences.darkThemeId === undefined && !hasExplicitFallback
+      ? BUNDLED_NYX_PLUS_THEME_ID
+      : storedPreferences.darkThemeId;
+  if (
+    customThemes === storedPreferences.customThemes &&
+    lightThemeId === storedPreferences.lightThemeId &&
+    darkThemeId === storedPreferences.darkThemeId
+  ) {
+    return storedPreferences;
+  }
+  return {
+    ...storedPreferences,
+    ...(lightThemeId === undefined ? {} : { lightThemeId }),
+    ...(darkThemeId === undefined ? {} : { darkThemeId }),
+    customThemes,
+  };
+}
+
+export function isBundledAndroidThemeWithoutOverride(
+  platform: string,
+  themeId: string,
+  storedThemes: ReadonlyArray<ThemeDefinition>,
+): boolean {
+  return (
+    platform === "android" &&
+    themeId === BUNDLED_NYX_PLUS_THEME.id &&
+    !storedThemes.some((theme) => theme.id === BUNDLED_NYX_PLUS_THEME.id)
+  );
+}
+
+export function createAndroidCustomThemesPatch(
+  platform: string,
+  storedPreferences: AndroidThemeSelectionPreferences,
+  nextStoredThemes: ReadonlyArray<ThemeDefinition>,
+  themeAppearance: MobileThemeAppearance,
+  selected?: ThemeDefinition,
+) {
+  const effectiveCurrent = withDefaultAndroidPreferences(platform, storedPreferences);
+  const effectiveNextThemes = withBundledAndroidThemes(platform, nextStoredThemes);
+  const patch = customThemesPatch(effectiveCurrent, effectiveNextThemes, selected);
+  return {
+    customThemes: nextStoredThemes,
+    lightThemeId: patch.lightThemeId,
+    darkThemeId: patch.darkThemeId,
+    themeId: themeAppearance === "dark" ? patch.darkThemeId : patch.lightThemeId,
+  };
+}
 
 export function isNyxTheme(
   theme: Pick<ThemeDefinition, "id" | "label"> | null | undefined,

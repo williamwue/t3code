@@ -43,19 +43,23 @@ export function CustomThemeMenu(props: {
   readonly onEdit: () => void;
 }) {
   const gt = useGT();
-  const { removeCustomTheme } = useAppearancePreferences();
+  const { canRemoveCustomTheme, removeCustomTheme } = useAppearancePreferences();
   const { label } = props.theme;
+  const removable = canRemoveCustomTheme(props.theme);
   return (
     <Menu
       actions={[
         { id: "edit", title: gt`Edit theme` },
-        { id: "remove", title: gt`Remove theme`, attributes: { destructive: true } },
+        ...(removable
+          ? [{ id: "remove", title: gt`Remove theme`, attributes: { destructive: true } }]
+          : []),
       ]}
       onPressAction={({ nativeEvent }) => {
         if (nativeEvent.event === "edit") {
           props.onEdit();
           return;
         }
+        if (!removable) return;
         void Dialog.confirm({
           title: gt`Remove “${{ label }}”?`,
           message: gt`Its colors are deleted from this device.`,

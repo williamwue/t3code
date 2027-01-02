@@ -35,11 +35,14 @@ import type { ReviewDefaultSection } from "../features/review/reviewModel";
 import { isMicrophoneKind, type MicrophoneEntry } from "../lib/microphonePriority";
 import type { ThemeDefinition } from "@t3tools/shared/themePalettes";
 import {
+  DEFAULT_MOBILE_THEME_ID,
   isMobileThemeId,
   readSavedMobileThemes,
   type MobileThemeId,
   type MobileThemeMode,
 } from "../lib/mobileTheme";
+import { MOBILE_PLATFORM } from "../lib/mobilePlatform";
+import { BUNDLED_NYX_PLUS_THEME_ID } from "../lib/nyxPlusTheme";
 import * as MobileDatabase from "./mobile-database";
 import * as MobileSecureStorage from "./mobile-secure-storage";
 import { MobileStorageDecodeError, MobileStorageEncodeError } from "./mobile-storage";
@@ -288,7 +291,10 @@ const isReadAloudSettings = Schema.is(ReadAloudSettings);
 const isToolCallVisibility = Schema.is(ToolCallVisibility);
 const isPullRequestMergeMethod = Schema.is(PullRequestMergeMethod);
 
-function sanitizePreferences(parsed: Preferences): Preferences {
+export function sanitizePreferences(
+  parsed: Preferences,
+  platform: string = MOBILE_PLATFORM,
+): Preferences {
   const preferences: {
     readAloud?: ReadAloudSettings;
     navigationTabOrder?: readonly string[];
@@ -416,6 +422,25 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   if (isMobileThemeId(parsed.themeId)) preferences.themeId = parsed.themeId;
   if (isMobileThemeId(parsed.lightThemeId)) preferences.lightThemeId = parsed.lightThemeId;
   if (isMobileThemeId(parsed.darkThemeId)) preferences.darkThemeId = parsed.darkThemeId;
+  if (platform === "android") {
+    for (const [legacyKey, targetKey] of [
+      ["lightEnvironmentTheme", "lightThemeId"],
+      ["darkEnvironmentTheme", "darkThemeId"],
+    ] as const) {
+      const legacy: unknown = Reflect.get(parsed, legacyKey);
+      const legacyThemeId =
+        typeof legacy === "object" && legacy !== null && "themeId" in legacy
+          ? legacy.themeId
+          : undefined;
+      const currentThemeId = preferences[targetKey] ?? preferences.themeId;
+      if (
+        (legacyThemeId === "nyx-plus" || legacyThemeId === "nyx") &&
+        (currentThemeId === undefined || currentThemeId === DEFAULT_MOBILE_THEME_ID)
+      ) {
+        preferences[targetKey] = BUNDLED_NYX_PLUS_THEME_ID;
+      }
+    }
+  }
   if (
     parsed.themeMode === "system" ||
     parsed.themeMode === "light" ||

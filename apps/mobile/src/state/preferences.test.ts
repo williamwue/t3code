@@ -126,4 +126,69 @@ describe("mobile preferences state", () => {
       registry.dispose();
     }),
   );
+
+  it("migrates legacy build.13 Nyx environment themes to custom:nyx-plus on Android only", () => {
+    const legacyBoth = {
+      themeId: "t3-code",
+      lightThemeId: "t3-code",
+      darkThemeId: "t3-code",
+      lightEnvironmentTheme: {
+        environmentId: "env-1",
+        themeId: "nyx-plus",
+        name: "Nyx Plus",
+        colors: {},
+      },
+      darkEnvironmentTheme: {
+        environmentId: "env-1",
+        themeId: "nyx",
+        name: "Nyx",
+        colors: {},
+      },
+    } as unknown as MobilePreferences.Preferences;
+
+    expect(MobilePreferences.sanitizePreferences(legacyBoth, "android")).toMatchObject({
+      lightThemeId: "custom:nyx-plus",
+      darkThemeId: "custom:nyx-plus",
+    });
+    expect(MobilePreferences.sanitizePreferences(legacyBoth, "ios")).toMatchObject({
+      lightThemeId: "t3-code",
+      darkThemeId: "t3-code",
+    });
+
+    const legacyUnset = {
+      darkEnvironmentTheme: {
+        environmentId: "env-1",
+        themeId: "nyx-plus",
+        name: "Nyx Plus",
+        colors: {},
+      },
+    } as unknown as MobilePreferences.Preferences;
+    expect(MobilePreferences.sanitizePreferences(legacyUnset, "android")).toEqual({
+      darkThemeId: "custom:nyx-plus",
+    });
+
+    // Preserves explicit non-default theme selections and ignores non-Nyx environment themes.
+    const preservesCustomAndIgnoresOther = {
+      lightThemeId: "custom:nord",
+      darkThemeId: "t3-code",
+      lightEnvironmentTheme: {
+        environmentId: "env-1",
+        themeId: "nyx-plus",
+        name: "Nyx Plus",
+        colors: {},
+      },
+      darkEnvironmentTheme: {
+        environmentId: "env-1",
+        themeId: "iris",
+        name: "Iris",
+        colors: {},
+      },
+    } as unknown as MobilePreferences.Preferences;
+    expect(
+      MobilePreferences.sanitizePreferences(preservesCustomAndIgnoresOther, "android"),
+    ).toMatchObject({
+      lightThemeId: "custom:nord",
+      darkThemeId: "t3-code",
+    });
+  });
 });
